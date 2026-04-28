@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Forms</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: white;
+            color: #202124;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: white;
+            padding: 8px 16px;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .burger-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            display: flex;
+            transition: background 0.2s;
+            color: #5f6368;
+        }
+
+        .account-btn {
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+            padding: 4px 4px 4px 12px; 
+            border: 1px solid #dadce0;
+            border-radius: 24px; 
+            cursor: pointer; 
+            background: white;
+            transition: box-shadow 0.2s;
+        }
+        .account-btn:hover { 
+            box-shadow: 0 1px 3px rgba(60,64,67,0.3); 
+        }
+        .account-btn span { 
+            font-weight: 500; 
+            color: #3c4043; 
+            font-size: 14px; 
+            letter-spacing: 0.25px; 
+        }
+        .avatar-z {
+            width: 32px; 
+            height: 32px; 
+            background-color: #1a73e8;
+            color: white; 
+            border-radius: 50%; 
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            font-weight: 500;
+        }
+
+        .burger-btn:hover { 
+            background-color: #f1f3f4; 
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            color: #5f6368;
+            cursor: pointer;
+        }
+
+        .logo-box img { 
+            width: 40px; 
+        }
+
+        .search-area {
+            flex-grow: 0.5;
+            max-width: 720px;
+            background-color: #f1f3f4;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-radius: 25px;
+            height: 48px;
+        }
+
+        .search-area input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 0 12px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background-color: white;
+            z-index: 1000;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 16px rgba(0,0,0,0.28);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.open {
+            transform: translateX(300px);
+        }
+
+        .sidebar-header {
+            padding: 18px 24px;
+            font-size: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-header .google-logo {
+            font-weight: 500;
+            margin-right: 5px;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 12px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover { 
+            background-color: #f1f3f4; 
+            border-radius: 0 50px 50px 0; 
+        }
+        .nav-item.active { 
+            background-color: #fce8ff; 
+            color: #673ab7; 
+            border-radius: 0 50px 50px 0; 
+        }
+
+        .nav-item .material-icons-outlined {
+            margin-right: 20px;
+            font-size: 22px;
+        }
+
+        .icon-blue { 
+            color: #4285f4; 
+        }
+        .icon-green { 
+            color: #0f9d58; 
+        }
+        .icon-yellow { 
+            color: #f4b400; 
+        }
+        .icon-purple { 
+            color: #673ab7; 
+        }
+
+        hr { 
+            border: 0; 
+            border-top: 1px solid #e0e0e0; 
+            margin: 8px 0; 
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 24px;
+            font-size: 12px;
+            color: #70757a;
+            line-height: 1.5;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(60, 64, 67, 0.3);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active { display: block; }
+
+        .template-section {
+            background-color: #f1f3f4;
+            padding: 24px 15%;
+            border-bottom: 1px solid #dadce0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #202124;
+        }
+
+        .template-card {
+            width: 150px;
+            cursor: pointer;
+        }
+
+        .card-thumb {
+            height: 115px;
+            background: white;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            overflow: hidden;
+            transition: border 0.2s;
+        }
+
+        .card-thumb:hover { 
+            border-color: #673ab7; 
+        }
+
+        .recent-section {
+            padding: 24px 15%;
+            background-color: white;
+        }
+
+        .recent-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #5f6368;
+        }
+
+        .toolbar-right span {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .forms-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .forms-table tr {
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+        }
+
+        .forms-table tr:hover { 
+            background-color: #f8f9fa; 
+        }
+
+        .forms-table tr.active-row {
+            background-color: #f3e5f5; 
+        }
+
+        .forms-table td {
+            padding: 14px 10px;
+            font-size: 14px;
+        }
+
+        .form-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #202124;
+            font-weight: 500;
+        }
+
+        .form-icon {
+             color: #673ab7; 
+        }
+        .owner-cell { 
+            color: #3c4043; width: 15%;
+        }
+        .date-cell { 
+            color: #70757a; width: 25%; 
+        }
+        .action-cell {
+            text-align: right; 
+            color: #5f6368; 
+            width: 50px; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <button class="burger-btn" id="burgerBtn">
+                <span class="material-icons-outlined">menu</span>
+            </button>
+            <div class="logo-box">
+                <img src="https://www.gstatic.com/images/branding/product/1x/forms_2020q4_48dp.png" alt="Forms">
+                <span>Forms</span>
+            </div>
+        </div>
+        <div class="search-area">
+            <span class="material-icons-outlined">search</span>
+            <input type="text" placeholder="Search">
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button class="burger-btn"><span class="material-icons-outlined">apps</span></button>
+        </div>
+        <div class="account-btn">
+                <img src="https://cloudt.edupage.org/cloud?z%3A70U%2FquNqCvqM7zgwmp%2F3hb8LWBFXwCHVs30EudoTmscW4cphK4fh9X3ulOX4MliQgAeloCJQPqYU0wUTr%2BuQwN20TB4AtiTiIj%2FVFzFI3QbH5Gc3%2B8GVwrvnWw0JBglb" width="18" style="opacity: 0.6;">
+                <span>JIHC</span>
+                <div class="avatar-z">Z</div>
+            </div>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="google-logo">Google</span> Forms
+        </div>
+        <nav class="nav-list">
+            <div class="nav-item"><span class="material-icons-outlined icon-blue">description</span>Documents</div>
+            <div class="nav-item"><span class="material-icons-outlined icon-green">table_chart</span>Sheets</div>
+            <div class="nav-item"><span class="material-icons-outlined icon-yellow">slideshow</span>Presentation</div>
+            <div class="nav-item active"><span class="material-icons-outlined icon-purple">assignment</span>Forms</div>
+        </nav>
+        <hr>
+        <nav class="nav-list">
+            <div class="nav-item"><span class="material-icons-outlined">settings</span>Settings</div>
+            <div class="nav-item"><span class="material-icons-outlined">help_outline</span>Reference/review</div>
+        </nav>
+        <hr>
+        <nav class="nav-list">
+            <div class="nav-item">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg" width="20" style="margin-right: 20px;">
+                Disk
+            </div>
+        </nav>
+        <div class="sidebar-footer">Privacy Policy • Terms of Use</div>
+    </aside>
+
+    <section class="template-section">
+        <div class="container">
+            <div class="section-header">
+                <span>Start a new form</span>
+                <span style="cursor:pointer; display:flex; align-items:center;">
+                    Template Gallery 
+                    <span class="material-icons-outlined" style="font-size:18px; margin-left:5px;">unfold_more</span>
+                </span>
+            </div>
+            
+            <div style="display: flex; gap: 18px; flex-wrap: wrap;">
+                <div class="template-card">
+                    <div class="card-thumb">
+                        <img src="https://www.gstatic.com/images/branding/product/1x/forms_2020q4_48dp.png" style="width: 40px; height: auto;">
+                    </div>
+                    <p style="font-size:14px; font-weight:500;">Blank form</p>
+                </div>
+
+                <div class="template-card">
+                    <div class="card-thumb">
+                        <img src="https://utelecon.adm.u-tokyo.ac.jp/_astro/photo_03.HvDlTDJS_Z2eIs8u.webp" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <p style="font-size:14px; font-weight:500;">Blank Quiz</p>
+                </div>
+
+                <div class="template-card">
+                    <div class="card-thumb">
+                        <img src="https://i0.wp.com/jonwestfall.com/wp-content/uploads/2019/10/image.png?fit=708%2C1013&ssl=1" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <p style="font-size:14px; font-weight:500;">Exit Ticket</p>
+                </div>
+
+                <div class="template-card">
+                    <div class="card-thumb">
+                        <img src="https://extendedforms.io/blog/wp-content/uploads/2022/06/online-tests-Google-Forms-Assessment-template.png.webp" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <p style="font-size:14px; font-weight:500;">Assessment</p>
+                </div>
+
+                <div class="template-card">
+                    <div class="card-thumb">
+                        <img src="https://embed-ssl.wistia.com/deliveries/f40014065c6c5ad2b9e5405b1d8589f004f37625.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <p style="font-size:14px; font-weight:500;">Worksheet</p>
+                </div>
+
+                 <div class="template-card">
+                    <div class="card-thumb">
+                        <img src="https://www.google-forms-templates.com/images/108kDm5fC0-eRuAjXJaPoc-tHTrJcxZDCZXZz4vZZRAg.png" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <p style="font-size:14px; font-weight:500;">Course Evaluation</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="recent-section">
+        <div class="container">
+            <div class="recent-toolbar">
+                <span>Previous 7 days</span>
+                <div class="toolbar-right">
+                    <span>Owned by anyone <i class="material-icons-outlined">arrow_drop_down</i></span>
+                    <i class="material-icons-outlined" style="cursor:pointer">view_list</i>
+                    <i class="material-icons-outlined" style="cursor:pointer">sort_by_alpha</i>
+                    <i class="material-icons-outlined" style="cursor:pointer">folder_open</i>
+                </div>
+            </div>
+
+            <table class="forms-table">
+                <tr class="active-row">
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            demo 2 for 2f4
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">21 Apr. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            demo 4
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">21 Apr. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                </tr>
+            </table>
+        </div>
+    </main>
+
+     <main class="recent-section">
+        <div class="container">
+            <div class="recent-toolbar">
+                <span>Previous 30 days</span>
+            </div>
+
+            <table class="forms-table">
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            first demo 2f4 sem2
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">13 Apr. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                <tr>
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            final demo 2f1
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">10 Apr. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                </tr>
+            </table>
+        </div>
+    </main>
+
+    <main class="recent-section">
+        <div class="container">
+            <div class="recent-toolbar">
+                <span>Earlier</span>
+            </div>
+
+            <table class="forms-table">
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            demo 7 for 2f1
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">6 Mar. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                <tr>
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            Demo 6 for 2f1 api
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">4 Mar. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                </tr>
+                 <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            Demo 5 for 2f1 api
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">4 Mar. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                <tr>
+                    <td>
+                        <div class="form-name-cell">
+                            <span class="material-icons-outlined form-icon">assignment</span>
+                            demo 2(2 semestr) web 2f1
+                        </div>
+                    </td>
+                    <td class="owner-cell">me</td>
+                    <td class="date-cell">24 Feb. 2026 г.</td>
+                    <td class="action-cell"><i class="material-icons-outlined">more_vert</i></td>
+                </tr>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const burgerBtn = document.getElementById('burgerBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : 'auto';
+        }
+
+        burgerBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                toggleMenu();
+            }
+        });
+    </script>
+</body>
+</html>
